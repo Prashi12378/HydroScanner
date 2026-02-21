@@ -1,0 +1,100 @@
+{
+  "plants": {
+    "lettuce": {
+      "name": "Lettuce",
+      "emoji": "🥬",
+      "scientificName": "Lactuca sativa",
+      "phRange": { "min": 5.5, "max": 6.5, "optimal": 6.0 },
+      "nutrients": {
+        "nitrogen": { "value": "150–200", "unit": "ppm", "level": "medium" },
+        "phosphorus": { "value": "50–80", "unit": "ppm", "level": "low" },
+        "potassium": { "value": "200–300", "unit": "ppm", "level": "medium" },
+        "calcium": { "value": "200", "unit": "ppm", "level": "medium" },
+        "magnesium": { "value": "50", "unit": "ppm", "level": "low" }
+      },
+      "ec": { "min": 0.8, "max": 1.6, "unit": "mS/cm" },
+      "waterTemp": { "min": 18, "max": 24, "unit": "°C" },
+      "waterLevel": "High",
+      "lightHours": 16,
+      "growthStages": [
+        { "stage": "Seedling", "days": "0–7", "description": "Germination, first cotyledons" },
+        { "stage": "Vegetative", "days": "7–28", "description": "Rapid leaf growth" },
+        { "stage": "Maturation", "days": "28–45", "description": "Heading, harvest-ready" }
+      ],
+      "currentStage": "Vegetative",
+      "harvestDays": 45,
+      "color": "#22c55e",
+      "gradient": ["#bbf7d0", "#16a34a"],
+      "tips": [
+        "Keep roots submerged in oxygenated water",
+        "Lettuce prefers cooler temperatures",
+        "Avoid direct midday sunlight"
+      ]
+    },
+    "basil": {
+      "name": "Basil",
+      "emoji": "🌿",
+      "scientificName": "Ocimum basilicum",
+      "phRange": { "min": 5.5, "max": 6.5, "optimal": 6.0 },
+      "nutrients": {
+        "nitrogen": { "value": "200–250", "unit": "ppm", "level": "high" },
+        "phosphorus": { "value": "50–100", "unit": "ppm", "level": "medium" },
+        "potassium": { "value": "250–350", "unit": "ppm", "level": "high" },
+        "calcium": { "value": "150", "unit": "ppm", "level": "medium" },
+        "magnesium": { "value": "75", "unit": "ppm", "level": "medium" }
+      },
+      "ec": { "min": 1.0, "max": 1.6, "unit": "mS/cm" },
+      "waterTemp": { "min": 20, "max": 26, "unit": "°C" },
+      "waterLevel": "Medium",
+      "lightHours": 14,
+      "growthStages": [
+        { "stage": "Seedling", "days": "0–10", "description": "Germination, first true leaves" },
+        { "stage": "Vegetative", "days": "10–35", "description": "Bush formation, aromatic oils develop" },
+        { "stage": "Flowering", "days": "35–60", "description": "Flower buds form, harvest peak" }
+      ],
+      "currentStage": "Vegetative",
+      "harvestDays": 60,
+      "color": "#10b981",
+      "gradient": ["#a7f3d0", "#059669"],
+      "tips": [
+        "Pinch flower tops to encourage bushier growth",
+        "Basil needs warm roots — avoid cold water",
+        "High light intensity boosts flavor"
+      ]
+    },
+    "spinach": {
+      "name": "Spinach",
+      "emoji": "🍃",
+      "scientificName": "Spinacia oleracea",
+      "phRange": { "min": 6.0, "max": 7.0, "optimal": 6.5 },
+      "nutrients": {
+        "nitrogen": { "value": "100–150", "unit": "ppm", "level": "medium" },
+        "phosphorus": { "value": "40–60", "unit": "ppm", "level": "low" },
+        "potassium": { "value": "150–250", "unit": "ppm", "level": "medium" },
+        "calcium": { "value": "150", "unit": "ppm", "level": "medium" },
+        "magnesium": { "value": "40", "unit": "ppm", "level": "low" }
+      },
+      "ec": { "min": 1.8, "max": 2.3, "unit": "mS/cm" },
+      "waterTemp": { "min": 16, "max": 20, "unit": "°C" },
+      "waterLevel": "High",
+      "lightHours": 12,
+      "growthStages": [
+        { "stage": "Seedling", "days": "0–7", "description": "Germination, seed leaves appear" },
+        { "stage": "Vegetative", "days": "7–25", "description": "True leaves unfurl, rapid growth" },
+        { "stage": "Maturation", "days": "25–40", "description": "Full leaf size, ready to harvest" }
+      ],
+      "currentStage": "Seedling",
+      "harvestDays": 40,
+      "color": "#4ade80",
+      "gradient": ["#dcfce7", "#15803d"],
+      "tips": [
+        "Spinach bolts in heat — keep cool",
+        "Short days preferred for leaf growth",
+        "High EC improves leaf flavor intensity"
+      ]
+    }
+  },
+  "defaultPlant": "lettuce",
+  "scannerLabels": ["lettuce", "basil", "spinach"],
+  "version": "1.0.0"
+}

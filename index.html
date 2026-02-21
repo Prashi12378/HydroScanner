@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#020a04" />
+  <title>HydroScanner – AI Hydroponic Plant Scanner</title>
+  <meta name="description"
+    content="Advanced AI-powered hydroponic plant scanning system. Real-time nutrient analysis, pH monitoring, and growth stage detection using TensorFlow.js and 3D visualization." />
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+
+  <!-- GSAP -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+  <!-- TensorFlow.js + MobileNet -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════
+     WEBGL BACKGROUND (home only, fixed behind everything)
+════════════════════════════════════════════════════════ -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- Corner decorators -->
+  <div class="corner-tl" aria-hidden="true"></div>
+  <div class="corner-tr" aria-hidden="true"></div>
+  <div class="corner-bl" aria-hidden="true"></div>
+  <div class="corner-br" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+     INTRO SLIDESHOW OVERLAY
+════════════════════════════════════════════════════════ -->
+  <div id="intro-overlay" class="intro-overlay">
+
+    <!-- 3D canvas (behind all slides) -->
+    <canvas id="introCanvas" class="intro-canvas" aria-hidden="true"></canvas>
+
+    <!-- SLIDE 1 — Welcome -->
+    <div class="intro-slide active" data-slide="0">
+      <div class="intro-slide-content">
+        <h2 class="intro-heading intro-animate">Welcome to<br /><span class="intro-highlight">HydroScanner</span></h2>
+        <p class="intro-desc intro-animate">Next-generation AI-powered hydroponic plant analysis system built for
+          precision agriculture.</p>
+        <div class="intro-tag intro-animate">SLIDE 1 / 4</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2 — AI Detection -->
+    <div class="intro-slide" data-slide="1">
+      <div class="intro-slide-content">
+        <h2 class="intro-heading intro-animate">AI-Powered<br /><span class="intro-highlight">Plant Detection</span>
+        </h2>
+        <p class="intro-desc intro-animate">TensorFlow.js MobileNet identifies Lettuce, Basil, and Spinach in real-time
+          through your device camera.</p>
+        <div class="intro-tag intro-animate">SLIDE 2 / 4</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3 — Data Analysis -->
+    <div class="intro-slide" data-slide="2">
+      <div class="intro-slide-content">
+        <h2 class="intro-heading intro-animate">Real-Time<br /><span class="intro-highlight">Nutrient Analysis</span>
+        </h2>
+        <p class="intro-desc intro-animate">Live pH monitoring, nutrient requirements, water levels, growth stages — all
+          visualised in 3D AR overlays.</p>
+        <div class="intro-tag intro-animate">SLIDE 3 / 4</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 — Enter -->
+    <div class="intro-slide" data-slide="3">
+      <div class="intro-slide-content">
+        <h2 class="intro-heading intro-animate">Ready to<br /><span class="intro-highlight">Begin Scanning</span></h2>
+        <p class="intro-desc intro-animate">Your lab-grade plant scanner is initialised and awaiting input.</p>
+        <button id="intro-enter" class="intro-enter-btn intro-animate">ENTER HYDROSCANNER</button>
+      </div>
+    </div>
+
+
+    <!-- Navigation -->
+    <div class="intro-nav">
+      <div class="intro-dots">
+        <span class="intro-dot active"></span>
+        <span class="intro-dot"></span>
+        <span class="intro-dot"></span>
+        <span class="intro-dot"></span>
+      </div>
+      <div class="intro-progress">
+        <div class="intro-progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Skip button -->
+    <button id="intro-skip" class="intro-skip">SKIP INTRO ▸</button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+     PAGE: HOME  (starts hidden; revealed after intro)
+════════════════════════════════════════════════════════ -->
+  <section id="page-home" class="page">
+
+    <!-- ── System status bar ── -->
+    <div class="sys-bar" aria-label="System status">
+      <div class="sys-bar-left">
+        <span class="sys-label">HYDROSCANNER</span>
+        <span>v2.0.1</span>
+        <span>SYS:READY</span>
+      </div>
+      <div class="sys-bar-right">
+        <span class="sys-online">AI ENGINE ONLINE</span>
+        <span id="sys-time" style="font-size:0.6rem;color:var(--c-muted);">--:--:--</span>
+      </div>
+    </div>
+
+    <!-- ── Main content ── -->
+    <div class="home-content">
+
+      <!-- 3D orb -->
+      <div id="home-orb-wrap" aria-hidden="true">
+        <canvas id="orbCanvas"></canvas>
+      </div>
+
+      <!-- Badge -->
+      <div id="home-badge" aria-label="System status badge">
+        <span class="dot"></span>
+        PRECISION AGRICULTURE · AI SCANNER
+      </div>
+
+      <!-- Title (glassmorphism container + holographic gradient) -->
+      <div class="title-glass" style="transform:translateY(20px)">
+        <h1 id="home-title">Hydroponic<br />AI Plant Scanner</h1>
+      </div>
+
+      <!-- Subtitle -->
+      <p id="home-sub" style="transform:translateY(16px)">
+        Next-generation plant identification and nutrient analysis system.
+        Point your camera at any hydroponic plant for instant AI diagnostics.
+      </p>
+
+      <!-- Neural wave -->
+      <div class="neural-wave" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <!-- Readiness indicator -->
+      <div class="readiness" role="status" aria-live="polite">
+        <span class="readiness-dot"></span>
+        SCANNER READY · AWAITING TARGET
+      </div>
+
+      <!-- CTA buttons -->
+      <div id="home-cta" role="group" aria-label="Primary actions">
+        <button id="btn-start" class="hero-btn primary" style="transform:translateY(12px)">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+            aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none" />
+          </svg>
+          INITIATE SCAN
+        </button>
+        <button id="btn-instructions" class="hero-btn ghost" style="transform:translateY(12px)">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+            aria-hidden="true">
+            <path
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414A1 1 0 0 1 19 9.414V19a2 2 0 0 1-2 2z" />
+          </svg>
+          SYSTEM MANUAL
+        </button>
+      </div>
+
+    </div><!-- /home-content -->
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+     PAGE: SCANNER
+════════════════════════════════════════════════════════ -->
+  <section id="page-scanner" class="page">
+
+    <!-- Loading overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+      <div class="loader-ring"></div>
+      <div id="loader-label" class="loader-label">INITIALIZING…</div>
+      <div class="loader-sub">LOADING TENSORFLOW.JS MODEL</div>
+    </div>
+
+    <!-- Header -->
+    <header class="scanner-header">
+      <button id="btn-back" aria-label="Return to home"
+        style="background:none;border:none;color:var(--c-accent);cursor:pointer;display:flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:0.72rem;letter-spacing:.08em;padding:4px 0;">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+          aria-hidden="true">
+          <polyline points="15,18 9,12 15,6" />
+        </svg>
+        BACK
+      </button>
+      <span class="scanner-title">⬡ HYDROSCANNER</span>
+      <div id="status-pill" class="status-pill idle" role="status" aria-live="polite">
+        <span class="status-dot"></span>
+        <span>IDLE</span>
+      </div>
+    </header>
+
+    <!-- Camera -->
+    <div class="camera-wrap">
+      <video id="videoEl" autoplay playsinline muted aria-label="Camera feed"></video>
+      <canvas id="canvasEl" aria-hidden="true"></canvas>
+    </div>
+
+    <!-- Scan reticle -->
+    <div class="reticle" aria-hidden="true">
+      <div class="reticle-inner"></div>
+      <div class="reticle-line-h"></div>
+      <div class="reticle-line-v"></div>
+    </div>
+
+    <!-- Three.js AR canvas -->
+    <canvas id="threeCanvas" aria-hidden="true"></canvas>
+
+    <!-- Info panel (slides up) -->
+    <div id="info-panel" class="info-panel" role="region" aria-label="Plant analysis results">
+      <div class="panel-handle" aria-hidden="true"></div>
+
+      <div class="plant-header">
+        <span id="plant-emoji" class="plant-emoji" aria-hidden="true">🌿</span>
+        <div>
+          <div id="plant-name" class="plant-name">SCANNING…</div>
+          <div id="plant-sci" class="plant-sci">Align plant within the reticle</div>
+        </div>
+      </div>
+
+      <div class="confidence-row">
+        <span class="conf-label">CONFIDENCE</span>
+        <div class="conf-bar-track">
+          <div id="conf-bar" class="conf-bar-fill" style="width:0%"></div>
+        </div>
+        <span id="conf-pct" class="conf-pct">0%</span>
+      </div>
+
+      <div id="stats-grid" class="stats-grid"></div>
+
+      <div class="section-label">NUTRIENTS</div>
+      <div id="nut-container" class="nutrient-section"></div>
+
+      <div class="section-label">GROWTH STAGES</div>
+      <div id="stages-container" style="margin-bottom:.65rem;"></div>
+
+      <div class="section-label">FIELD NOTES</div>
+      <div id="tips-container"></div>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+     INSTRUCTIONS MODAL
+════════════════════════════════════════════════════════ -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="System manual">
+    <div class="modal-box">
+      <div class="modal-title">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+          aria-hidden="true">
+          <path
+            d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414A1 1 0 0 1 19 9.414V19a2 2 0 0 1-2 2z" />
+        </svg>
+        SYSTEM MANUAL
+      </div>
+      <div class="modal-step">
+        <div class="step-number">01</div>
+        <div class="step-text"><strong>Allow camera access</strong> when prompted. No video is stored or transmitted
+          externally.</div>
+      </div>
+      <div class="modal-step">
+        <div class="step-number">02</div>
+        <div class="step-text"><strong>Wait for AI model</strong> to initialize (first launch only). Subsequent scans
+          are instant.</div>
+      </div>
+      <div class="modal-step">
+        <div class="step-number">03</div>
+        <div class="step-text"><strong>Aim camera</strong> at a hydroponic plant leaf — Lettuce, Basil, or Spinach — and
+          hold steady within the reticle.</div>
+      </div>
+      <div class="modal-step">
+        <div class="step-number">04</div>
+        <div class="step-text"><strong>3D AR diagnostic panel</strong> appears with live nutrient, pH, water
+          temperature, and EC data.</div>
+      </div>
+      <div class="modal-step">
+        <div class="step-number">05</div>
+        <div class="step-text"><strong>Scroll the data panel</strong> for nutrient bars, growth stage timeline, and
+          field notes.</div>
+      </div>
+      <button id="modal-close" class="modal-close-btn">ENGAGE SCANNER</button>
+    </div>
+  </div>
+
+  <!-- ─── Runtime clock ─── -->
+  <script>
+    (function () {
+      const el = document.getElementById('sys-time');
+      if (!el) return;
+      function tick() {
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, '0');
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const s = String(now.getSeconds()).padStart(2, '0');
+        el.textContent = h + ':' + m + ':' + s;
+      }
+      tick();
+      setInterval(tick, 1000);
+    })();
+  </script>
+
+  <!-- ─── Scripts ─── -->
+  <script src="introScene.js"></script>
+  <script src="homeScene.js"></script>
+  <script src="modelLoader.js"></script>
+  <script src="cameraScanner.js"></script>
+  <script src="script.js"></script>
+
+</body>
+
+</html>
